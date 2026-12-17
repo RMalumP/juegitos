@@ -74,24 +74,9 @@
 .olBarra button{cursor:pointer;background:linear-gradient(#fff,#d4d0c8);border:1px solid gray;border-radius:3px;padding:3px 8px;font-size:11px;font-weight:700;color:#000}
 
 /* ----- mesas online de Ruleta, Blackjack y Póquer ----- */
-.olMesa{position:absolute;left:0;right:0;bottom:0;top:31px;z-index:25;background:radial-gradient(#1f6b3f,#0f4126);color:#fff;overflow-y:auto;display:none;flex-direction:column;gap:8px;padding:8px;font-size:13px}
-.olMCab{display:flex;justify-content:space-between;gap:8px;background:#0008;padding:6px 8px;border-radius:4px;font-size:12px}
-.olSub{color:#e8e0b0;border-color:#ffffff40}.olMesa .olSub{border-bottom:0;color:#e8e0b0}
-.olMPie{display:flex;gap:6px;flex-wrap:wrap}
+.olSub{color:#e8e0b0;border-color:#ffffff40}
 .olB{cursor:pointer;background:linear-gradient(#fff 0,#d4d0c8);border:2px solid gray;border-color:#fff gray gray #fff;border-radius:3px;padding:8px 10px;font-size:13px;font-weight:700;color:#000;flex:1;min-width:70px}
 .olB:disabled{opacity:.45}.olB.on{background:linear-gradient(#ffd24d,#e8a400)}.olB.ok{background:linear-gradient(#7ed957,#3fa535);color:#fff;text-shadow:0 1px 1px #0006}.olB.mal{background:linear-gradient(#f08a80,#c0392b);color:#fff}
-.olFichas{display:flex;gap:6px;flex-wrap:wrap}
-.olCarta{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:46px;padding:0 3px;margin:0 2px;border-radius:5px;background:#fff;color:#111;font-weight:700;font-size:16px;border:1px solid #888;box-shadow:0 1px 3px #0006}
-.olCarta.roja{color:#c0102a}.olCarta.atras{background:repeating-linear-gradient(45deg,#2b4a9e 0 4px,#1d3577 4px 8px);color:#fff0;border-color:#fff}.olCarta.vacia{background:#ffffff1a;border:1px dashed #ffffff55;box-shadow:none}
-.olMano{display:inline-flex;align-items:center}
-.olJugs{display:flex;flex-direction:column;gap:4px}
-.olJ2{background:#0005;border:1px solid #ffffff30;border-radius:4px;padding:5px 8px;display:flex;justify-content:space-between;gap:8px}
-.olJ2.col{flex-direction:column;gap:3px}.olJ2.yo{border-color:#ffd24d}.olJ2.turno{background:#ffd24d33;border-color:#ffd24d}.olJ2.off{opacity:.55}.olJ2.gana{background:#7ed95744}
-.olJTop{display:flex;justify-content:space-between;gap:8px}.olJMano{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.olVal{font-size:12px;color:#e8e0b0}.olApu{font-size:12px}
-.olJ2 i.g,.olApu i.g{color:#8dff8d;font-style:normal}.olJ2 i.p,.olApu i.p{color:#ff9a9a;font-style:normal}
-.olComun{background:#0004;padding:8px;border-radius:4px;text-align:center}.olBote{margin-top:6px;font-weight:700}
-.olFin{background:#ffd24d;color:#3a2600;font-weight:700;padding:8px;border-radius:4px;text-align:center}
-.olSubir{display:flex;gap:6px;align-items:center}.olSubir input{flex:1}.olSubN{font-size:12px;min-width:76px}
 
 /* ----- Ruleta y Blackjack ORIGINALES en online: se ocultan los ajustes de partida local (jugadores, monedas, modo y «Nueva partida») ----- */
 .rulOnline #roulSetup,.rulOnline #roulNewGame{display:none!important}

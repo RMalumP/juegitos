@@ -41,8 +41,10 @@
       if (BX + R > p.x && BX - R < p.x + PW && (by - R < p.gy || by + R > p.gy + d.gap)) return morir();
     }
   }
+  var cielo = null;
   function dibujar() {
-    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4ec0ca'); g.addColorStop(1, '#a8e6f0'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (!cielo) { cielo = ctx.createLinearGradient(0, 0, 0, H); cielo.addColorStop(0, '#4ec0ca'); cielo.addColorStop(1, '#a8e6f0'); }   // el degradado se crea una sola vez, no en cada fotograma
+    ctx.fillStyle = cielo; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#ffffff55'; [[40, 90, 26], [150, 60, 20], [230, 120, 24]].forEach(function (c) { ctx.beginPath(); ctx.arc(c[0], c[1], c[2], 0, 7); ctx.arc(c[0] + 24, c[1] + 4, c[2] * 0.8, 0, 7); ctx.fill(); });
     var gap = DIF[dif].gap;
     pipes.forEach(function (p) {

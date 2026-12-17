@@ -16,7 +16,6 @@
     for (let i = 51; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
     return m;
   }
-  const enteroPositivo = n => Number.isInteger(n) && n > 0;
 
   /* ===================================================================
                               PÓQUER (Texas Hold'em)
