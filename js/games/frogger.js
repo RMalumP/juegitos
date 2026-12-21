@@ -100,7 +100,6 @@
   function die(){
     if(dying||over)return;
     dying=true;deathTimer=42;lives--;updateHUD();vibrate(200);
-    if(lives<=0)setTimeout(gameOver,650);
   }
   function gameOver(){
     over=true;running=false;
@@ -162,7 +161,7 @@
       }
     }
     if(paused||over)return;
-    if(dying){deathTimer--;if(deathTimer<=0){dying=false;if(lives>0)resetFrog();}return;}
+    if(dying){deathTimer--;if(deathTimer<=0){dying=false;if(lives>0)resetFrog();else gameOver();}return;}
     var lane=laneAt(frog.row),c=frog.col+0.5;
     if(lane){
       if(lane.kind==="car"){ /* choque cuando los dibujos se tocan de verdad */
@@ -256,7 +255,7 @@
     acc+=Math.min(n-(last||n),100);last=n;
     var g=0;
     while(acc>=1000/60&&g<6){step(1/60);acc-=1000/60;g++;}
-    draw();raf=requestAnimationFrame(loop);
+    draw();raf=over?null:requestAnimationFrame(loop);   /* terminada la partida no se piden más fotogramas */
   }
 
   /* ---- pantallas ---- */
@@ -313,7 +312,8 @@
     if(document.getElementById("frogRemapModal")?.classList.contains("active"))return;
     if(document.getElementById("winFrog").classList.contains("hidden"))return;
     if(e.code===keys.newgame){e.preventDefault();
-      if(document.getElementById("frogStartScreen").style.display!=="none"||over)startPlay();
+      if(over)startPlay();
+      else if(document.getElementById("frogStartScreen").style.display!=="none")document.getElementById("frog-startBtn").click();   /* en pausa, continúa */
       else showStartScreen();
       return;}
     if(e.repeat)return;

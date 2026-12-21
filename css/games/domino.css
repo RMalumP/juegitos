@@ -41,7 +41,7 @@
 .doFichas .doF.jugable{box-shadow:0 0 0 2px #7fdc9f,1px 2px 0 #0005}
 .doFichas .doF.jugable:hover{transform:translateY(-3px)}
 .doFichas .doF.sel{transform:translateY(-7px);box-shadow:0 0 0 3px #ffe08a,0 0 12px #ffe08a}
-.doMenu,.doFin{position:absolute;inset:0;z-index:20;background:#0b3320f4;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;overflow-y:auto}
+.doMenu,.doFin{position:absolute;inset:0;z-index:20;background:#0b3320f4;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:8px;padding:14px;text-align:center;overflow-y:auto}
 .doMenu{display:flex}.doFin{display:none;justify-content:flex-start;padding-top:22px}
 .doMenu h1,.doFin h1{font-size:clamp(19px,6vw,28px);letter-spacing:2px;color:#fff;margin:0}
 .doSub{color:#bfe8cc;font-size:12px;line-height:1.45;max-width:340px}

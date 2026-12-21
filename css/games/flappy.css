@@ -1,6 +1,7 @@
 /* Flappy — ventana #winFlap */
 #flapWrap{flex:1;min-height:0;display:flex;flex-direction:column;background:#222;color:#fff;font-family:Arial,sans-serif;position:relative;overflow:hidden}
-#flapHeader{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;font-size:12px;letter-spacing:1px;flex-shrink:0;background:#333}
+#flapHeader{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;font-size:12px;letter-spacing:1px;flex-shrink:0;background:#333;white-space:nowrap}
+@media (max-width:359px){#flapHeader{padding:5px 6px;font-size:10px;letter-spacing:0;gap:4px}#flapHeader b{font-size:14px}#flapHeader .flapDif{padding:3px 6px}}
 #flapHeader b{font-size:16px}
 #flapDifs{display:flex;gap:4px;align-items:center}
 .flapDif{background:#444;color:#fff;border:2px solid #666;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px}.flapDif.sel{background:#fff;color:#222;border-color:#fff}

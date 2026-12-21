@@ -50,7 +50,9 @@
 #deskTools{flex-direction:column;align-items:center;gap:2px;left:auto;right:8px;top:8px}
 .deskToolBtn{width:80px}
 .deskToolBtn .dtLbl{white-space:nowrap}
-#icons{top:8px;right:96px;overflow:hidden}
+/* Si los iconos no caben a lo ancho (pantalla muy baja), el escritorio se desliza en horizontal en lugar de cortarlos */
+#icons{top:8px;right:96px;overflow:auto hidden;scrollbar-width:none}
+#icons::-webkit-scrollbar{display:none}
 
 /* ----- lobby de cada juego (sobre la ventana del propio juego) ----- */
 .olLobby{position:absolute;left:0;right:0;bottom:0;top:31px;z-index:30;background:#d4d0c8;overflow-y:auto;display:none;flex-direction:column;gap:8px;padding:10px;color:#000;font-size:13px}
@@ -91,3 +93,6 @@
 #pwaAyuda{position:fixed;inset:0;z-index:600;background:#000000d9;display:flex;align-items:center;justify-content:center;padding:20px}
 #pwaAyuda .salaQRcaja{text-align:left;display:flex;flex-direction:column;gap:10px;font-size:14px;line-height:1.45}
 #pwaAyuda button{cursor:pointer;background:linear-gradient(#fff 0,#d4d0c8);border:2px solid gray;border-color:#fff gray gray #fff;border-radius:3px;padding:9px 10px;font-size:14px;font-weight:700;color:#000}
+
+/* Móviles de 320 px: las 4 columnas de iconos caben junto a las herramientas (antes la cuarta salía cortada) */
+@media (max-width:359px){#icons{left:4px;right:72px}.deskIcon{width:60px}.deskIcon .lbl{font-size:10px}#deskTools{right:2px}}

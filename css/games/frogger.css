@@ -5,7 +5,7 @@
 #frogC{touch-action:none;background:#04140a;border:2px solid #1e5a2e;display:block}
 #frogCanvasWrap{flex:1;justify-content:center;align-items:center;width:100%;min-height:0;display:flex;position:relative}
 #frogTouchZone{z-index:5;touch-action:none;position:absolute;inset:0}
-#frogStartScreen{color:#7cf77c;text-align:center;z-index:10;background:#000000eb;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:14px;font-family:Courier New,monospace;display:flex;position:absolute;inset:0}
+#frogStartScreen{color:#7cf77c;text-align:center;z-index:10;background:#000000eb;flex-direction:column;justify-content:center;justify-content:safe center;align-items:center;gap:10px;padding:14px;font-family:Courier New,monospace;display:flex;position:absolute;inset:0;overflow-y:auto}
 #frogStartScreen h1{color:#fff;letter-spacing:3px;font-size:clamp(18px,6vw,28px)}
 #frogStartScreen .sub{color:#4a8a5a;font-size:clamp(10px,2.5vw,13px);line-height:1.6}
 #frog-startBtn,#frog-restartBtn{color:#7cf77c;cursor:pointer;letter-spacing:2px;background:#04140a;border:2px solid #7cf77c;border-radius:4px;margin-top:8px;padding:clamp(8px,2.5vw,12px) clamp(20px,6vw,36px);font-family:Courier New,monospace;font-size:clamp(12px,3vw,16px)}

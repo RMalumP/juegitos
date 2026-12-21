@@ -544,19 +544,36 @@
       c.closePath(); c.fill(); c.fillStyle = 'rgba(40,20,10,.6)'; c.beginPath(); c.arc(o.x + 2, o.y - 1, o.r * 0.25, 0, Math.PI * 2); c.fill();
     });
   }
+  /* Piezas con brillo o degradado: se dibujan una vez en un lienzo pequeño y luego se copian. Los halos (shadowBlur) y degradados en cada fotograma
+     eran lo que más tardaba, sobre todo con muchas luces encendidas. */
+  var piezas = {};
+  function pieza(clave, lado, pinta) {                         // lado: tamaño en píxeles de mesa; pinta(g) dibuja centrado en (0, 0)
+    var c = piezas[clave];
+    if (!c) {
+      c = piezas[clave] = document.createElement('canvas'); c.width = c.height = Math.ceil(lado * dpr); c.lado = c.width / dpr;
+      var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, c.width / 2, c.height / 2); pinta(g);
+    }
+    return c;
+  }
+  function poner(c, x, y) { ctx.drawImage(c, x - c.lado / 2, y - c.lado / 2, c.lado, c.lado); }
+  function disco(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
   function texto(t, x, y, tam, color) { ctx.font = 'bold ' + tam + 'px Courier New'; ctx.fillStyle = color; ctx.fillText(t, x, y); }
   function dibujarBumper(u) {
     var r = u.r;
-    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.arc(u.x + 2, u.y + 3, r + 1, 0, Math.PI * 2); ctx.fill();
-    var gb = ctx.createLinearGradient(u.x - r, u.y, u.x + r, u.y); gb.addColorStop(0, '#9a9aa8'); gb.addColorStop(0.5, '#ffffff'); gb.addColorStop(1, '#8a8a98');
-    ctx.fillStyle = gb; ctx.beginPath(); ctx.arc(u.x, u.y, r, 0, Math.PI * 2); ctx.fill();
+    poner(pieza('base' + r, 2 * r + 10, function (g) {
+      g.fillStyle = 'rgba(0,0,0,.4)'; disco(g, 2, 3, r + 1);
+      var gb = g.createLinearGradient(-r, 0, r, 0); gb.addColorStop(0, '#9a9aa8'); gb.addColorStop(0.5, '#ffffff'); gb.addColorStop(1, '#8a8a98');
+      g.fillStyle = gb; disco(g, 0, 0, r);
+    }), u.x, u.y);
     ctx.fillStyle = u.flash ? '#ff9a3a' : u.p ? '#1a2468' : '#c8262a'; ctx.beginPath();   // estrella roja (azul marino con pinchos en la plataforma)
     for (var i = 0; i < (u.p ? 24 : 16); i++) { var a = i * Math.PI / (u.p ? 12 : 8) + tick * 0.01, rr = i % 2 ? r * 0.6 : r * (u.p ? 0.95 : 0.82); ctx[i ? 'lineTo' : 'moveTo'](u.x + Math.cos(a) * rr, u.y + Math.sin(a) * rr); }
     ctx.closePath(); ctx.fill();
-    var gc = ctx.createRadialGradient(u.x - r * 0.15, u.y - r * 0.2, 1, u.x, u.y, r * 0.48);
-    gc.addColorStop(0, u.flash ? '#ffffff' : '#9fc8ff'); gc.addColorStop(1, u.flash ? '#7fd8ff' : '#1a3cc8');
-    ctx.fillStyle = gc; ctx.shadowColor = '#6fb8ff'; ctx.shadowBlur = u.flash ? 18 : 0;
-    ctx.beginPath(); ctx.arc(u.x, u.y, r * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    var on = !!u.flash;
+    poner(pieza('centro' + r + on, r + 40, function (g) {
+      var gc = g.createRadialGradient(-r * 0.15, -r * 0.2, 1, 0, 0, r * 0.48);
+      gc.addColorStop(0, on ? '#ffffff' : '#9fc8ff'); gc.addColorStop(1, on ? '#7fd8ff' : '#1a3cc8');
+      g.fillStyle = gc; g.shadowColor = '#6fb8ff'; g.shadowBlur = on ? 18 : 0; disco(g, 0, 0, r * 0.45);
+    }), u.x, u.y);
   }
   function dibujarFlipper(f) {
     var p = puntaFlipper(f), nx = -Math.sin(f.ang), ny = Math.cos(f.ang);
@@ -568,13 +585,16 @@
     ctx.fillStyle = '#7a1020'; ctx.beginPath(); ctx.arc(f.x, f.y, 3, 0, Math.PI * 2); ctx.fill();
   }
   function luz(x, y, r, on, color, apagado) {
-    ctx.fillStyle = on ? color : apagado; ctx.shadowColor = color; ctx.shadowBlur = on ? 8 : 0;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    if (!on) { ctx.fillStyle = apagado; disco(ctx, x, y, r); return; }   // apagada: un círculo liso es más barato que copiar
+    poner(pieza('luz' + r + color, 2 * r + 20, function (g) {
+      g.fillStyle = color; g.shadowColor = color; g.shadowBlur = 8; disco(g, 0, 0, r);
+    }), x, y);
   }
   function dibujarBola(b) {
-    var gb = ctx.createRadialGradient(b.x - 2.5, b.y - 3, 1, b.x, b.y, R);
-    gb.addColorStop(0, '#ffffff'); gb.addColorStop(0.5, '#c9d2e0'); gb.addColorStop(1, '#4d5668');
-    ctx.fillStyle = gb; ctx.beginPath(); ctx.arc(b.x, b.y, R, 0, Math.PI * 2); ctx.fill();
+    poner(pieza('bola', 2 * R + 2, function (g) {
+      var gb = g.createRadialGradient(-2.5, -3, 1, 0, 0, R);
+      gb.addColorStop(0, '#ffffff'); gb.addColorStop(0.5, '#c9d2e0'); gb.addColorStop(1, '#4d5668'); g.fillStyle = gb; disco(g, 0, 0, R);
+    }), b.x, b.y);
   }
   function dibujar() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -623,10 +643,12 @@
       ctx.fillStyle = '#f2d23a'; ctx.strokeStyle = '#7a5a00'; ctx.lineWidth = 1; ctx.fillRect(d.ax - 4, d.ay, 7, d.by - d.ay); ctx.strokeRect(d.ax - 4, d.ay, 7, d.by - d.ay);
     });
     bumpers.forEach(function (u) { if (!u.p) dibujarBumper(u); });
-    var gv = ctx.createRadialGradient(verde.x - 2, verde.y - 2, 1, verde.x, verde.y, verde.r + 3);   // objetivo verde
-    gv.addColorStop(0, verde.flash ? '#ffffff' : '#b6ff9a'); gv.addColorStop(0.6, '#2fae3a'); gv.addColorStop(1, '#0d4a18');
-    ctx.fillStyle = '#d8d8e0'; ctx.beginPath(); ctx.arc(verde.x, verde.y, verde.r + 3, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = gv; ctx.shadowColor = '#6f6'; ctx.shadowBlur = verde.flash ? 14 : 0; ctx.beginPath(); ctx.arc(verde.x, verde.y, verde.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    poner(pieza('verde' + !!verde.flash, 2 * verde.r + 36, function (g) {   // objetivo verde
+      var gv = g.createRadialGradient(-2, -2, 1, 0, 0, verde.r + 3);
+      gv.addColorStop(0, verde.flash ? '#ffffff' : '#b6ff9a'); gv.addColorStop(0.6, '#2fae3a'); gv.addColorStop(1, '#0d4a18');
+      g.fillStyle = '#d8d8e0'; disco(g, 0, 0, verde.r + 3);
+      g.fillStyle = gv; g.shadowColor = '#6f6'; g.shadowBlur = verde.flash ? 14 : 0; disco(g, 0, 0, verde.r);
+    }), verde.x, verde.y);
     slings.forEach(function (s) {
       ctx.strokeStyle = s.flash ? '#ffffff' : '#f0e6e6'; ctx.shadowColor = '#fff'; ctx.shadowBlur = s.flash ? 14 : 0; ctx.lineWidth = 3; ctx.lineCap = 'round'; trazo(ctx, s);
     });
@@ -653,7 +675,7 @@
   function prepararLienzo() {
     var d = Math.min(2, window.devicePixelRatio || 1);
     if (d === dpr && capa.listo) return;
-    dpr = d; capa.listo = true; cv.width = W * dpr; cv.height = H * dpr; prepararFondo(); prepararRampas(); dibujar();
+    dpr = d; piezas = {}; capa.listo = true; cv.width = W * dpr; cv.height = H * dpr; prepararFondo(); prepararRampas(); dibujar();
   }
   var acc = 0, last = 0;
   function bucle(t) {
