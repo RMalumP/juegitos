@@ -126,12 +126,16 @@
     acc+=Math.min(n-(last||n),100);last=n;
     var g=0;
     while(acc>=1000/60&&g<6){step();acc-=1000/60;g++;}
-    draw();raf=requestAnimationFrame(loop);
+    draw();raf=over?null:requestAnimationFrame(loop);   /* terminada la partida no se piden más fotogramas */
   }
 
   /* ---- pantallas ---- */
   function showStart(opts){
     var ss=document.getElementById("pongStartScreen");
+    if(opts){                                  /* menú de nueva partida: la anterior se para (antes seguía jugándose detrás) */
+      running=false;paused=false;over=false;if(raf)cancelAnimationFrame(raf);raf=null;
+      var b=document.getElementById("pong-startBtn");b.textContent="▶ INICIAR JUEGO";b.onclick=startPlay;
+    }
     document.getElementById("pongOpts").style.display=opts?"flex":"none";
     ss.querySelector("h1").textContent=opts?"PONG":"PAUSA";
     ss.style.display="flex";
@@ -205,7 +209,8 @@
     if(document.getElementById("pongRemapModal")?.classList.contains("active"))return;
     if(document.getElementById("winPong").classList.contains("hidden"))return;
     if(e.code===keys.newgame){e.preventDefault();
-      if(document.getElementById("pongStartScreen").style.display!=="none"||over)startPlay();
+      if(over)startPlay();
+      else if(document.getElementById("pongStartScreen").style.display!=="none")document.getElementById("pong-startBtn").click();   /* en pausa, continúa */
       else showStart(true);
       return;}
     if(e.code===keys.p1up){key.p1u=true;e.preventDefault();}

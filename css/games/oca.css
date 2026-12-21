@@ -70,7 +70,7 @@
 .ocHistCab{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:4px}
 .ocHist ol{list-style:none;margin:0;padding:0;overflow-y:auto;font-size:12px;line-height:1.35}
 .ocHist li{padding:3px 0;border-bottom:1px solid #ffffff14}.ocHist li i{margin-right:4px;vertical-align:-1px}
-.ocMenu,.ocFin{position:absolute;inset:0;z-index:20;background:#0b3320f4;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;overflow-y:auto}
+.ocMenu,.ocFin{position:absolute;inset:0;z-index:20;background:#0b3320f4;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:8px;padding:14px;text-align:center;overflow-y:auto}
 .ocMenu{display:flex}.ocFin{display:none}
 .ocMenu h1,.ocFin h1{font-size:clamp(19px,6vw,28px);letter-spacing:2px;color:#fff;margin:0;display:flex;align-items:center;gap:6px;justify-content:center}
 .ocMenu h1 svg{width:1.2em;height:1.2em}

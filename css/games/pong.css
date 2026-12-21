@@ -5,7 +5,7 @@
 #pongC{image-rendering:pixelated;touch-action:none;background:#000;border:2px solid #333;display:block}
 #pongCanvasWrap{flex:1;justify-content:center;align-items:center;width:100%;min-height:0;display:flex;position:relative}
 #pongTouchZone{z-index:5;touch-action:none;position:absolute;inset:0}
-#pongStartScreen{color:#fff;text-align:center;z-index:10;background:#000000eb;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:14px;font-family:Courier New,monospace;display:flex;position:absolute;inset:0}
+#pongStartScreen{color:#fff;text-align:center;z-index:10;background:#000000eb;flex-direction:column;justify-content:center;justify-content:safe center;align-items:center;gap:10px;padding:14px;font-family:Courier New,monospace;display:flex;position:absolute;inset:0;overflow-y:auto}
 #pongStartScreen h1{color:#fff;letter-spacing:4px;font-size:clamp(20px,7vw,32px)}
 #pongStartScreen .sub{color:#aaa;font-size:clamp(10px,2.5vw,13px);line-height:1.6}
 #pongOpts{flex-direction:column;gap:8px;display:flex;margin:4px 0}

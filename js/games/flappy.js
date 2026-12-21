@@ -6,15 +6,16 @@
   var cv = $('flapC'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
   var GROUND = 48, BX = 76, R = 11, PW = 46, SEP = 170;
   var DIF = [{ n: 'Fácil', gap: 150, vel: 1.7, grav: 0.34 }, { n: 'Normal', gap: 128, vel: 2.1, grav: 0.38 }, { n: 'Difícil', gap: 108, vel: 2.6, grav: 0.42 }];
-  var dif = 1, by = H / 2, vy = 0, pipes = [], score = 0, best = 0, fase = 'listo', raf = null, acc = 0, last = 0, suelo = 0, aleteo = 0;
+  var dif = 1, by = H / 2, vy = 0, pipes = [], score = 0, best = 0, fase = 'listo', raf = null, acc = 0, last = 0, suelo = 0, aleteo = 0, pausa = false;
   try { var sd = parseInt(localStorage.getItem('flapDif'), 10); if (sd >= 0 && sd <= 2) dif = sd; } catch (e) { /* sin ajustes */ }
   function vib(p) { if (typeof window.vibrate === 'function') window.vibrate(p); }
   function leerMejor() { try { return parseInt(localStorage.getItem('flapBest_' + dif), 10) || 0; } catch (e) { return 0; } }
 
-  function reiniciar() { by = H / 2; vy = 0; pipes = []; score = 0; fase = 'listo'; best = leerMejor(); $('flapOver').classList.remove('show'); hud(); }
+  function reiniciar() { by = H / 2; vy = 0; pipes = []; score = 0; fase = 'listo'; pausa = false; best = leerMejor(); $('flapOver').classList.remove('show'); hud(); arrancar(); }
   function hud() { $('flap-scoreEl').textContent = score; $('flap-bestEl').textContent = best; document.querySelectorAll('.flapDif').forEach(function (b) { b.classList.toggle('sel', +b.dataset.d === dif); }); }
   function nuevaTuberia(x) { var d = DIF[dif], min = 60, max = H - GROUND - d.gap - 60; pipes.push({ x: x, gy: min + Math.random() * (max - min), pasada: false }); }
   function aletear() {
+    if (pausa) { pausa = false; arrancar(); }                 // tras una pausa, el primer toque reanuda y aletea
     if (fase === 'listo') { fase = 'jugando'; nuevaTuberia(W + 30); }
     if (fase !== 'jugando') return;
     vy = -6.3; aleteo = 8; vib(6);
@@ -61,14 +62,23 @@
     ctx.fillStyle = '#e8501a'; ctx.beginPath(); ctx.moveTo(8, 1); ctx.lineTo(16, 3); ctx.lineTo(8, 6); ctx.fill(); ctx.restore();
     ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.font = 'bold 34px Arial';
     if (fase !== 'listo') { ctx.strokeText(score, W / 2, 56); ctx.fillText(score, W / 2, 56); }
-    else { ctx.font = 'bold 15px Arial'; ctx.lineWidth = 3; ctx.strokeText('Toca o pulsa ESPACIO', W / 2, H / 2 + 60); ctx.fillText('Toca o pulsa ESPACIO', W / 2, H / 2 + 60); }
+    if (pausa) { ctx.font = 'bold 24px Arial'; ctx.strokeText('PAUSA', W / 2, H / 2 + 20); ctx.fillText('PAUSA', W / 2, H / 2 + 20); }
+    if (fase === 'listo' || pausa) { ctx.font = 'bold 15px Arial'; ctx.lineWidth = 3; ctx.strokeText('Toca o pulsa ESPACIO', W / 2, H / 2 + 60); ctx.fillText('Toca o pulsa ESPACIO', W / 2, H / 2 + 60); }
   }
   function bucle(t) {
     var now = t || performance.now(); acc += Math.min(now - (last || now), 100); last = now;
     var n = 0; while (acc >= 1000 / 60 && n < 6) { step(); acc -= 1000 / 60; n++; }
-    dibujar(); raf = requestAnimationFrame(bucle);
+    dibujar(); raf = quieto() ? null : requestAnimationFrame(bucle);
   }
-  function arrancar() { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(bucle); }
+  function quieto() { return fase === 'muerto' && by >= H - GROUND - R; }   // el pájaro ya está en el suelo: no hay nada que animar
+  function arrancar() { cancelAnimationFrame(raf); last = 0; acc = 0; raf = requestAnimationFrame(bucle); }
+  /* El lienzo mantiene su proporción (en móviles altos se estiraba). */
+  function ajustar() {
+    var w = area.clientWidth, h = area.clientHeight; if (!w || !h) return;
+    var s = Math.min(w / W, h / H);
+    cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
+  }
+  window.addEventListener('resize', ajustar);
   var area = $('flapCanvasWrap');
   area.addEventListener('pointerdown', function (e) { if (e.target.closest && e.target.closest('#flapOver')) return; e.preventDefault(); aletear(); });
   var TK = window.Teclas.crear({ id: 'flap', ventana: 'winFlap', titulo: 'Flappy', acciones: [
@@ -81,10 +91,11 @@
   });
   document.querySelectorAll('.flapDif').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); dif = +b.dataset.d; try { localStorage.setItem('flapDif', dif); } catch (er) { /* nada */ } reiniciar(); }); });
   $('flap-again').addEventListener('click', reiniciar); $('flapNewGame').addEventListener('click', reiniciar);
-  document.addEventListener('visibilitychange', function () { if (document.hidden && fase === 'jugando') { cancelAnimationFrame(raf); } else if (!document.hidden && $('winFlap') && !$('winFlap').classList.contains('hidden')) arrancar(); });
-  window.initFlap = function () { reiniciar(); arrancar(); };
+  window.initFlap = function () { ajustar(); reiniciar(); };
   window.flapStartNew = reiniciar;
-  window.pauseFlap = function () { cancelAnimationFrame(raf); };
+  /* Al minimizar, cerrar o cambiar de pestaña se para el bucle; al volver se reanuda (a mitad de partida espera a que se toque). Antes, al reabrir la ventana el juego se quedaba congelado. */
+  window.pauseFlap = function () { cancelAnimationFrame(raf); raf = null; if (fase === 'jugando' && !pausa) { pausa = true; dibujar(); } };
+  window.resumeFlap = function () { if (pausa) dibujar(); else if (!quieto()) arrancar(); };
   window.flapEstado = function () {
     var sig = pipes.find(function (p) { return p.x + PW >= BX - R; });
     return { fase: fase, score: score, by: by, vy: vy, dif: dif, gapY: sig ? sig.gy + DIF[dif].gap / 2 : null, sigX: sig ? sig.x : null, best: best };

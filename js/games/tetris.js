@@ -179,10 +179,16 @@
     g.fillStyle = c; g.fillRect(x * s + 1, y * s + 1, s - 2, s - 2);
     g.strokeStyle = 'rgba(255,255,255,0.18)'; g.strokeRect(x * s + 1, y * s + 1, s - 2, s - 2);
   }
+  var rejilla = null;                                         // fondo con la cuadrícula: se dibuja una vez y se copia en cada fotograma
+  function pintarRejilla() {
+    rejilla = document.createElement('canvas'); rejilla.width = 200; rejilla.height = 400;
+    var g = rejilla.getContext('2d'); g.fillStyle = '#0d0d1a'; g.fillRect(0, 0, 200, 400); g.strokeStyle = '#1e1e3a'; g.lineWidth = 0.5;
+    for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) g.strokeRect(x * CELL, y * CELL, CELL, CELL);
+  }
   function dibujar() {
-    ctx.fillStyle = '#0d0d1a'; ctx.fillRect(0, 0, 200, 400);
-    ctx.strokeStyle = '#1e1e3a'; ctx.lineWidth = 0.5;
-    for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) ctx.strokeRect(x * CELL, y * CELL, CELL, CELL);
+    var x, y;
+    if (!rejilla) pintarRejilla();
+    ctx.drawImage(rejilla, 0, 0); ctx.lineWidth = 0.5;
     for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) if (board[y][x]) celda(board[y][x], x, y, ctx, CELL);
     if (!cur) return;
     var m = ESTADOS[cur.t][cur.r], gy = cur.y;

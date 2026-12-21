@@ -190,7 +190,14 @@
   // En pausa (también al minimizar o cerrar) el bucle se detiene del todo: se dibuja el cartel una vez y no se piden más fotogramas.
   function pausar(p) { if (!running || over) return; paused = p; cancelAnimationFrame(raf); raf = null; if (!p) { last = 0; acc = 0; raf = requestAnimationFrame(bucle); } dibujar(); }
   window.pauseBrk = function () { pausar(true); };
-  window.initBrk = function () { if (!running) { balls = []; bricks = []; dibujar(); } };
+  /* El lienzo mantiene su proporción (en los móviles se estiraba y la bola salía ovalada). */
+  function ajustar() {
+    var c = $('brkCanvasWrap'), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+    var s = Math.min(w / W, h / H);
+    cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
+  }
+  window.addEventListener('resize', ajustar);
+  window.initBrk = function () { ajustar(); if (!running) { balls = []; bricks = []; dibujar(); } };
   window.brkStartNew = function () { $('brkStart').style.display = 'flex'; running = false; over = false; cancelAnimationFrame(raf); };
   window.brkEstado = function () { return { level: level, score: score, lives: lives, bricks: bricks.filter(function (b) { return !b.ind; }).length, indestructibles: bricks.filter(function (b) { return b.ind; }).length, duros: bricks.filter(function (b) { return b.max > 1; }).length, balls: balls.length, bx: balls[0] ? balls[0].x : null, by: balls[0] ? balls[0].y : null, paddle: paddle.x, pegada: pegada, running: running, over: over, caps: caps.length }; };
   window.brkMoverA = function (x) { objetivoX = x; };                  // solo pruebas
